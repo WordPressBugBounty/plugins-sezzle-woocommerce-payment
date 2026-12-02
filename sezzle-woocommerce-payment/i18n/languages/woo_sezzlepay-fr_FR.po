@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Sezzle WooCommerce Payment 7.0.0\n"
+"Project-Id-Version: Sezzle WooCommerce Payment 7.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sezzle-woocommerce-payment\n"
-"POT-Creation-Date: 2026-11-16T18:16:26+00:00\n"
-"PO-Revision-Date: 2026-07-09 00:00+0000\n"
+"POT-Creation-Date: 2026-12-01T20:20:07+00:00\n"
+"PO-Revision-Date: 2026-12-01 00:00+0000\n"
 "Last-Translator: Sezzle <hello@sezzle.com>\n"
 "Language-Team: French\n"
 "Language: fr_FR\n"
@@ -24,8 +24,8 @@ msgid "Buy Now Pay Later with Sezzle"
 msgstr "Achetez maintenant, payez plus tard avec Sezzle"
 
 #. Author of the plugin
-#: woocommerce-gateway-sezzle.php woocommerce-gateway-sezzle.php:164
-#: woocommerce-gateway-sezzle.php:195 build/js/frontend/payment-block.js:1
+#: woocommerce-gateway-sezzle.php woocommerce-gateway-sezzle.php:202
+#: woocommerce-gateway-sezzle.php:233 build/js/frontend/payment-block.js:1
 msgid "Sezzle"
 msgstr ""
 
@@ -34,7 +34,7 @@ msgstr ""
 msgid "https://www.sezzle.com/"
 msgstr ""
 
-#: includes/class-sezzle-checkout.php:865 woocommerce-gateway-sezzle.php:1220
+#: includes/class-sezzle-checkout.php:865 woocommerce-gateway-sezzle.php:1402
 msgid "Sorry, there was a problem preparing your payment."
 msgstr "Désolé, un problème est survenu lors de la préparation de votre paiement."
 
@@ -43,406 +43,446 @@ msgstr "Désolé, un problème est survenu lors de la préparation de votre paie
 msgid "Continue to Sezzle"
 msgstr "Continuer vers Sezzle"
 
-#: woocommerce-gateway-sezzle.php:165
+#: woocommerce-gateway-sezzle.php:203
 msgid "Buy Now and Pay Later with Sezzle."
 msgstr "Achetez maintenant et payez plus tard avec Sezzle."
 
-#: woocommerce-gateway-sezzle.php:446
+#: woocommerce-gateway-sezzle.php:541
 msgid "IFrame mode may cause Content Security Policy (CSP) issues. Please reach out to Sezzle support before using it to make sure your domain is allowlisted."
 msgstr "Le mode IFrame peut entraîner des problèmes de politique de sécurité du contenu (CSP). Veuillez contacter l’assistance Sezzle avant de l’utiliser afin de vous assurer que votre domaine figure sur la liste d’autorisation."
 
-#: woocommerce-gateway-sezzle.php:531
+#: woocommerce-gateway-sezzle.php:648
 msgid "General"
 msgstr "Général"
 
-#: woocommerce-gateway-sezzle.php:536
+#: woocommerce-gateway-sezzle.php:653
 msgid "Transaction Mode"
 msgstr "Mode de transaction"
 
-#: woocommerce-gateway-sezzle.php:541
+#: woocommerce-gateway-sezzle.php:658
 msgid "Sandbox"
 msgstr "Bac à sable"
 
-#: woocommerce-gateway-sezzle.php:542
+#: woocommerce-gateway-sezzle.php:659
 msgid "Live"
 msgstr "Production"
 
-#: woocommerce-gateway-sezzle.php:546
+#: woocommerce-gateway-sezzle.php:663
 msgid "Public Key"
 msgstr "Clé publique"
 
-#: woocommerce-gateway-sezzle.php:548 woocommerce-gateway-sezzle.php:559
+#: woocommerce-gateway-sezzle.php:665 woocommerce-gateway-sezzle.php:676
 msgid "Find under Settings > API Keys in the Sezzle Dashboard that corresponds to the selected Transaction Mode."
 msgstr "Disponible sous Paramètres > Clés API dans le tableau de bord Sezzle correspondant au mode de transaction sélectionné."
 
-#: woocommerce-gateway-sezzle.php:557
+#: woocommerce-gateway-sezzle.php:674
 msgid "Private Key"
 msgstr "Clé privée"
 
-#: woocommerce-gateway-sezzle.php:568
+#: woocommerce-gateway-sezzle.php:685
 msgid "Enable Sezzle"
 msgstr "Activer Sezzle"
 
-#: woocommerce-gateway-sezzle.php:570 woocommerce-gateway-sezzle.php:593
-#: woocommerce-gateway-sezzle.php:765 woocommerce-gateway-sezzle.php:771
-#: woocommerce-gateway-sezzle.php:782 woocommerce-gateway-sezzle.php:822
+#: woocommerce-gateway-sezzle.php:687 woocommerce-gateway-sezzle.php:710
+#: woocommerce-gateway-sezzle.php:882 woocommerce-gateway-sezzle.php:888
+#: woocommerce-gateway-sezzle.php:899 woocommerce-gateway-sezzle.php:986
 msgid "Enabled"
 msgstr "Activé"
 
-#: woocommerce-gateway-sezzle.php:571
+#: woocommerce-gateway-sezzle.php:688
 msgid "Enables/Disables the Sezzle payment method"
 msgstr "Active ou désactive le mode de paiement Sezzle"
 
-#: woocommerce-gateway-sezzle.php:579
+#: woocommerce-gateway-sezzle.php:696
 msgid "Minimum Checkout Amount"
 msgstr "Montant minimum de commande"
 
-#: woocommerce-gateway-sezzle.php:583
+#: woocommerce-gateway-sezzle.php:700
 msgid "Hides the payment method below this amount"
 msgstr "Masque le mode de paiement en dessous de ce montant"
 
-#: woocommerce-gateway-sezzle.php:591
+#: woocommerce-gateway-sezzle.php:708
 msgid "Create order post checkout completion"
 msgstr "Créer la commande après la finalisation du paiement"
 
-#: woocommerce-gateway-sezzle.php:594
+#: woocommerce-gateway-sezzle.php:711
 msgid "When enabled, abandoned Sezzle checkouts will not show in WooCommerce order table."
 msgstr "Lorsque cette option est activée, les paiements Sezzle abandonnés n’apparaissent pas dans le tableau des commandes WooCommerce."
 
-#: woocommerce-gateway-sezzle.php:624
+#: woocommerce-gateway-sezzle.php:741
 msgid "Express Checkout"
 msgstr "Paiement express"
 
-#: woocommerce-gateway-sezzle.php:629
+#: woocommerce-gateway-sezzle.php:746
 msgid "Checkout Mode"
 msgstr "Mode de paiement"
 
-#: woocommerce-gateway-sezzle.php:632
+#: woocommerce-gateway-sezzle.php:749
 msgid "For security reasons, Sezzle must add your domain(s) to our Content Security Policy to allow iframe usage."
 msgstr "Pour des raisons de sécurité, Sezzle doit ajouter votre ou vos domaines à notre politique de sécurité du contenu (CSP) afin d’autoriser l’utilisation d’iframes."
 
-#: woocommerce-gateway-sezzle.php:635
+#: woocommerce-gateway-sezzle.php:752
 msgid "Pop Up"
 msgstr "Fenêtre contextuelle"
 
-#: woocommerce-gateway-sezzle.php:636
+#: woocommerce-gateway-sezzle.php:753
 msgid "IFrame"
 msgstr "Cadre intégré (iFrame)"
 
-#: woocommerce-gateway-sezzle.php:640
+#: woocommerce-gateway-sezzle.php:757
 msgid "No Shipping"
 msgstr "Aucune livraison"
 
-#: woocommerce-gateway-sezzle.php:642
+#: woocommerce-gateway-sezzle.php:759
 msgid "I never ship physical products"
 msgstr "Je n’expédie jamais de produits physiques"
 
-#: woocommerce-gateway-sezzle.php:643
+#: woocommerce-gateway-sezzle.php:760
 msgid "By default, Express Checkout requires shipping options to be configured for your store. Enable this field to bypass this requirement."
 msgstr "Par défaut, le paiement express exige que des options de livraison soient configurées pour votre boutique. Activez ce champ pour contourner cette exigence."
 
-#: woocommerce-gateway-sezzle.php:648
+#: woocommerce-gateway-sezzle.php:765
 msgid "Product Page Button"
 msgstr "Bouton de la page produit"
 
-#: woocommerce-gateway-sezzle.php:653 woocommerce-gateway-sezzle.php:696
+#: woocommerce-gateway-sezzle.php:770 woocommerce-gateway-sezzle.php:813
 msgid "Enable Button"
 msgstr "Activer le bouton"
 
-#: woocommerce-gateway-sezzle.php:655
+#: woocommerce-gateway-sezzle.php:772
 msgid "Show the Express Checkout button on product pages"
 msgstr "Afficher le bouton de paiement express sur les pages produit"
 
-#: woocommerce-gateway-sezzle.php:659 woocommerce-gateway-sezzle.php:702
+#: woocommerce-gateway-sezzle.php:776 woocommerce-gateway-sezzle.php:819
+#: woocommerce-gateway-sezzle.php:955
 msgid "Container Selector"
 msgstr "Sélecteur de conteneur"
 
 #. translators: %s: example CSS selector matching the store's theme
-#: woocommerce-gateway-sezzle.php:663
+#: woocommerce-gateway-sezzle.php:780
 #, php-format
 msgid "Class name or CSS selector of the container the Express Checkout button will be rendered inside on the product page (e.g. %s)"
 msgstr "Nom de classe ou sélecteur CSS du conteneur dans lequel le bouton de paiement express sera affiché sur la page produit (par ex. %s)"
 
-#: woocommerce-gateway-sezzle.php:670 woocommerce-gateway-sezzle.php:713
+#: woocommerce-gateway-sezzle.php:787 woocommerce-gateway-sezzle.php:830
 msgid "Width"
 msgstr "Largeur"
 
-#: woocommerce-gateway-sezzle.php:672
+#: woocommerce-gateway-sezzle.php:789
 msgid "CSS width of the button on the product page (e.g. 100%, fit-content, 250px)."
 msgstr "Largeur CSS du bouton sur la page produit (par ex. 100%, fit-content, 250px)."
 
-#: woocommerce-gateway-sezzle.php:677 woocommerce-gateway-sezzle.php:720
+#: woocommerce-gateway-sezzle.php:794 woocommerce-gateway-sezzle.php:837
 msgid "Radius"
 msgstr "Rayon"
 
-#: woocommerce-gateway-sezzle.php:679
+#: woocommerce-gateway-sezzle.php:796
 msgid "CSS border-radius of the button on the product page (e.g. 4px)."
 msgstr "Rayon de bordure CSS du bouton sur la page produit (par ex. 4px)."
 
-#: woocommerce-gateway-sezzle.php:684 woocommerce-gateway-sezzle.php:727
+#: woocommerce-gateway-sezzle.php:801 woocommerce-gateway-sezzle.php:844
+#: woocommerce-gateway-sezzle.php:967
 msgid "Margin"
 msgstr "Marge"
 
-#: woocommerce-gateway-sezzle.php:686
+#: woocommerce-gateway-sezzle.php:803
 msgid "CSS margin around the button on the product page (e.g. 10px 0)."
 msgstr "Marge CSS autour du bouton sur la page produit (par ex. 10px 0)."
 
-#: woocommerce-gateway-sezzle.php:691
+#: woocommerce-gateway-sezzle.php:808
 msgid "Cart Page Button"
 msgstr "Bouton de la page panier"
 
-#: woocommerce-gateway-sezzle.php:698
+#: woocommerce-gateway-sezzle.php:815
 msgid "Show the Express Checkout button on the cart page"
 msgstr "Afficher le bouton de paiement express sur la page panier"
 
 #. translators: %s: example CSS selector matching the store's cart page
-#: woocommerce-gateway-sezzle.php:706
+#: woocommerce-gateway-sezzle.php:823
 #, php-format
 msgid "Class name or CSS selector of the container the Express Checkout button will be rendered inside on the cart page (e.g. %s)"
 msgstr "Nom de classe ou sélecteur CSS du conteneur dans lequel le bouton de paiement express sera affiché sur la page panier (par ex. %s)"
 
-#: woocommerce-gateway-sezzle.php:715
+#: woocommerce-gateway-sezzle.php:832
 msgid "CSS width of the button on the cart page (e.g. 100%, 250px)."
 msgstr "Largeur CSS du bouton sur la page panier (par ex. 100%, 250px)."
 
-#: woocommerce-gateway-sezzle.php:722
+#: woocommerce-gateway-sezzle.php:839
 msgid "CSS border-radius of the button on the cart page (e.g. 4px)."
 msgstr "Rayon de bordure CSS du bouton sur la page panier (par ex. 4px)."
 
-#: woocommerce-gateway-sezzle.php:729
+#: woocommerce-gateway-sezzle.php:846
 msgid "CSS margin around the button on the cart page (e.g. 10px 0)."
 msgstr "Marge CSS autour du bouton sur la page panier (par ex. 10px 0)."
 
-#: woocommerce-gateway-sezzle.php:743
+#: woocommerce-gateway-sezzle.php:860
 msgid "On-Site Messaging"
 msgstr "Messagerie sur le site"
 
-#: woocommerce-gateway-sezzle.php:748
+#: woocommerce-gateway-sezzle.php:865
 msgid "Widgets"
 msgstr "Widgets"
 
-#: woocommerce-gateway-sezzle.php:753
+#: woocommerce-gateway-sezzle.php:870
 msgid "Merchant ID"
 msgstr "Identifiant marchand"
 
-#: woocommerce-gateway-sezzle.php:755
+#: woocommerce-gateway-sezzle.php:872
 msgid "Find under Settings > Business in the Sezzle Production Dashboard, even while testing in Sandbox mode. Saving valid API keys in Live mode will auto-fill your Live Merchant ID."
 msgstr "Disponible sous Paramètres > Entreprise dans le tableau de bord de production Sezzle, même lors des tests en mode Bac à sable. L’enregistrement de clés API valides en mode Production remplira automatiquement votre identifiant marchand de production."
 
-#: woocommerce-gateway-sezzle.php:763
+#: woocommerce-gateway-sezzle.php:880
 msgid "Product Page Widget"
 msgstr "Widget de la page produit"
 
-#: woocommerce-gateway-sezzle.php:769
+#: woocommerce-gateway-sezzle.php:886
 msgid "Cart Page Widget"
 msgstr "Widget de la page panier"
 
-#: woocommerce-gateway-sezzle.php:775
+#: woocommerce-gateway-sezzle.php:892
 msgid "Checkout Installments Plan"
 msgstr "Plan de versements à la caisse"
 
-#: woocommerce-gateway-sezzle.php:780
+#: woocommerce-gateway-sezzle.php:897
 msgid "Enable"
 msgstr "Activer"
 
-#: woocommerce-gateway-sezzle.php:800
+#: woocommerce-gateway-sezzle.php:917
 msgid "Order Total Container Selector"
 msgstr "Sélecteur du conteneur du total de la commande"
 
 #. translators: %s: example CSS selector matching the store's checkout
-#: woocommerce-gateway-sezzle.php:804
+#: woocommerce-gateway-sezzle.php:921
 #, php-format
 msgid "CSS selector of the checkout order-total element the installment widget attaches to (e.g. %s). Leave blank to fall back to automatic detection."
 msgstr "Sélecteur CSS de l’élément du total de commande à la caisse auquel le widget de versements se rattache (par ex. %s). Laissez ce champ vide pour utiliser la détection automatique."
 
-#: woocommerce-gateway-sezzle.php:815
+#: woocommerce-gateway-sezzle.php:933
+msgid "Sezzle Ads"
+msgstr "Publicités Sezzle"
+
+#: woocommerce-gateway-sezzle.php:938
+msgid "Post-Checkout Placement"
+msgstr "Emplacement après le paiement"
+
+#: woocommerce-gateway-sezzle.php:940
+msgid "Show Sezzle Ad on order confirmation"
+msgstr "Afficher la publicité Sezzle sur la confirmation de commande"
+
+#: woocommerce-gateway-sezzle.php:944
+msgid "Theme"
+msgstr "Thème"
+
+#: woocommerce-gateway-sezzle.php:946
+msgid "Color scheme of the ad. Pick the one that matches your order confirmation page."
+msgstr "Jeu de couleurs de la publicité. Choisissez celui qui correspond à votre page de confirmation de commande."
+
+#: woocommerce-gateway-sezzle.php:950
+msgid "Dark"
+msgstr "Sombre"
+
+#: woocommerce-gateway-sezzle.php:951
+msgid "Light"
+msgstr "Clair"
+
+#. translators: 1: default CSS selector for the store's theme, 2: alternative example selector
+#: woocommerce-gateway-sezzle.php:959
+#, php-format
+msgid "Append the ad inside this element on the order confirmation page (e.g. %1$s or %2$s). Leave blank to show it after the order details. Invalid selectors or selectors matching nothing use the same fallback."
+msgstr "Ajoute la publicité à l’intérieur de cet élément sur la page de confirmation de commande (par ex. %1$s ou %2$s). Laissez vide pour l’afficher après les détails de la commande. Les sélecteurs invalides ou ne correspondant à aucun élément utilisent le même comportement par défaut."
+
+#: woocommerce-gateway-sezzle.php:969
+msgid "CSS margin around the ad (e.g. 20px 0). The default, auto, adds no space."
+msgstr "Marge CSS autour de la publicité (par ex. 20px 0). La valeur par défaut, auto, n’ajoute aucun espace."
+
+#: woocommerce-gateway-sezzle.php:979
 msgid "Logging"
 msgstr "Journalisation"
 
-#: woocommerce-gateway-sezzle.php:820
+#: woocommerce-gateway-sezzle.php:984
 msgid "Sezzle Logs"
 msgstr "Journaux Sezzle"
 
-#: woocommerce-gateway-sezzle.php:823
+#: woocommerce-gateway-sezzle.php:987
 msgid "Resulting logs can be found at WooCommerce > Status > Logs > sezzlepay"
 msgstr "Les journaux générés se trouvent sous WooCommerce > État > Journaux > sezzlepay"
 
-#: woocommerce-gateway-sezzle.php:902
+#: woocommerce-gateway-sezzle.php:1078
 msgid "Unable to validate keys."
 msgstr "Impossible de valider les clés."
 
-#: woocommerce-gateway-sezzle.php:1398 woocommerce-gateway-sezzle.php:1456
+#: woocommerce-gateway-sezzle.php:1580 woocommerce-gateway-sezzle.php:1640
 msgid "Order reference ID not matching"
 msgstr "L’identifiant de référence de la commande ne correspond pas"
 
-#: woocommerce-gateway-sezzle.php:1413 woocommerce-gateway-sezzle.php:1922
+#: woocommerce-gateway-sezzle.php:1597 woocommerce-gateway-sezzle.php:2159
 msgid "Unable to find the order for this payment."
 msgstr "Impossible de trouver la commande associée à ce paiement."
 
-#: woocommerce-gateway-sezzle.php:1442
+#: woocommerce-gateway-sezzle.php:1626
 msgid "Unable to find the Sezzle checkout for this order."
 msgstr "Impossible de trouver le paiement Sezzle associé à cette commande."
 
-#: woocommerce-gateway-sezzle.php:1463 woocommerce-gateway-sezzle.php:2358
-#: woocommerce-gateway-sezzle.php:5014
+#: woocommerce-gateway-sezzle.php:1647 woocommerce-gateway-sezzle.php:2622
+#: woocommerce-gateway-sezzle.php:5288
 msgid "Sezzle was unable to complete your payment. Please try again or choose another payment method."
 msgstr "Sezzle n’a pas pu finaliser votre paiement. Veuillez réessayer ou choisir un autre mode de paiement."
 
-#: woocommerce-gateway-sezzle.php:1624
+#: woocommerce-gateway-sezzle.php:1815
 msgid "Your order was already placed in another window, so this Sezzle payment was not completed."
 msgstr "Votre commande a déjà été passée dans une autre fenêtre. Ce paiement Sezzle n’a donc pas été finalisé."
 
 #. translators: %s: Sezzle order UUID.
-#: woocommerce-gateway-sezzle.php:1774
+#: woocommerce-gateway-sezzle.php:1965
 #, php-format
 msgid "The shopper also approved Sezzle order %s for this order. It was not captured because this order's payment is not confirmed; check both in the Sezzle Merchant Dashboard."
 msgstr "Le client a également approuvé la commande Sezzle %s pour cette commande. Elle n’a pas été encaissée, car le paiement de cette commande n’est pas confirmé. Vérifiez les deux dans le tableau de bord marchand Sezzle."
 
-#: woocommerce-gateway-sezzle.php:1777
+#: woocommerce-gateway-sezzle.php:1968
 msgid "Unable to complete this payment because the order's payment is still being confirmed. Please contact the store."
 msgstr "Impossible de finaliser ce paiement, car le paiement de la commande est encore en cours de confirmation. Veuillez contacter la boutique."
 
 #. translators: %s: payment method ID the order was changed to.
-#: woocommerce-gateway-sezzle.php:1930
+#: woocommerce-gateway-sezzle.php:2167
 #, php-format
 msgid "Payment method restored to Sezzle on the return from Sezzle. It had been changed to \"%s\" by checkout activity after the shopper was sent to Sezzle."
 msgstr "Mode de paiement rétabli sur Sezzle au retour de Sezzle. Il avait été remplacé par « %s » par une activité sur la page de paiement après la redirection du client vers Sezzle."
 
-#: woocommerce-gateway-sezzle.php:1931
+#: woocommerce-gateway-sezzle.php:2168
 msgid "none"
 msgstr "aucun"
 
-#: woocommerce-gateway-sezzle.php:1986
+#: woocommerce-gateway-sezzle.php:2223
 msgid "Your payment is still being processed. Please wait a moment and refresh the page."
 msgstr "Votre paiement est toujours en cours de traitement. Veuillez patienter un instant, puis actualiser la page."
 
-#: woocommerce-gateway-sezzle.php:2031 woocommerce-gateway-sezzle.php:2076
-#: woocommerce-gateway-sezzle.php:4146
+#: woocommerce-gateway-sezzle.php:2294 woocommerce-gateway-sezzle.php:2339
+#: woocommerce-gateway-sezzle.php:4420
 msgid "Unable to create order."
 msgstr "Impossible de créer la commande."
 
-#: woocommerce-gateway-sezzle.php:2045
+#: woocommerce-gateway-sezzle.php:2308
 msgid "Unable to create order: your cart is empty."
 msgstr "Impossible de créer la commande : votre panier est vide."
 
-#: woocommerce-gateway-sezzle.php:2199 woocommerce-gateway-sezzle.php:2285
-#: woocommerce-gateway-sezzle.php:2322
+#: woocommerce-gateway-sezzle.php:2463 woocommerce-gateway-sezzle.php:2549
+#: woocommerce-gateway-sezzle.php:2586
 msgid "Payment approved by Sezzle successfully."
 msgstr "Paiement approuvé par Sezzle avec succès."
 
-#: woocommerce-gateway-sezzle.php:2343 woocommerce-gateway-sezzle.php:2411
+#: woocommerce-gateway-sezzle.php:2607 woocommerce-gateway-sezzle.php:2675
 msgid "Sezzle capture result could not be confirmed. Check this order in the Sezzle Merchant Dashboard."
 msgstr "Le résultat de l’encaissement Sezzle n’a pas pu être confirmé. Vérifiez cette commande dans le tableau de bord marchand Sezzle."
 
-#: woocommerce-gateway-sezzle.php:2350
+#: woocommerce-gateway-sezzle.php:2614
 msgid "The payment failed because of an unknown error. Please contact Sezzle from the Sezzle merchant dashboard."
 msgstr "Le paiement a échoué en raison d’une erreur inconnue. Veuillez contacter Sezzle depuis le tableau de bord marchand Sezzle."
 
-#: woocommerce-gateway-sezzle.php:2370
+#: woocommerce-gateway-sezzle.php:2634
 msgid "An unknown error occurred during payment processing. Please contact Sezzle support."
 msgstr "Une erreur inconnue est survenue lors du traitement du paiement. Veuillez contacter l’assistance Sezzle."
 
-#: woocommerce-gateway-sezzle.php:2678
+#: woocommerce-gateway-sezzle.php:2942
 msgid "This order has no Sezzle order ID stored against it, so there is nothing to refund."
 msgstr "Aucun identifiant de commande Sezzle n’est enregistré pour cette commande. Il n’y a donc rien à rembourser."
 
 #. translators: %s: error message returned by the Sezzle API.
-#: woocommerce-gateway-sezzle.php:2702
+#: woocommerce-gateway-sezzle.php:2966
 #, php-format
 msgid "Sezzle rejected the refund: %s"
 msgstr "Sezzle a refusé le remboursement : %s"
 
 #. translators: %s: refund amount, formatted with currency
-#: woocommerce-gateway-sezzle.php:2713
+#: woocommerce-gateway-sezzle.php:2977
 #, php-format
 msgid "Refund of %s successfully sent to Sezzle."
 msgstr "Remboursement de %s envoyé à Sezzle avec succès."
 
-#: woocommerce-gateway-sezzle.php:2723
+#: woocommerce-gateway-sezzle.php:2987
 msgid "Sezzle accepted the request but did not return a refund ID."
 msgstr "Sezzle a accepté la demande, mais n’a pas renvoyé d’identifiant de remboursement."
 
-#: woocommerce-gateway-sezzle.php:2740
+#: woocommerce-gateway-sezzle.php:3004
 msgid "There was an error submitting the refund to Sezzle."
 msgstr "Une erreur est survenue lors de l’envoi du remboursement à Sezzle."
 
-#: woocommerce-gateway-sezzle.php:2853
+#: woocommerce-gateway-sezzle.php:3117
 msgid "Settings"
 msgstr "Paramètres"
 
-#: woocommerce-gateway-sezzle.php:3100
+#: woocommerce-gateway-sezzle.php:3364
 msgid "Sezzle has been disabled because the stored API keys were rejected (unauthorized). Please enter valid Public and Private keys to re-enable Sezzle."
 msgstr "Sezzle a été désactivé parce que les clés API enregistrées ont été rejetées (non autorisées). Veuillez saisir des clés publique et privée valides pour réactiver Sezzle."
 
-#: woocommerce-gateway-sezzle.php:3102
+#: woocommerce-gateway-sezzle.php:3366
 msgid "Update API keys"
 msgstr "Mettre à jour les clés API"
 
-#: woocommerce-gateway-sezzle.php:3104
+#: woocommerce-gateway-sezzle.php:3368
 msgid "Dismiss"
 msgstr "Ignorer"
 
-#: woocommerce-gateway-sezzle.php:4123
+#: woocommerce-gateway-sezzle.php:4397
 msgid "Cart is empty or not available."
 msgstr "Le panier est vide ou indisponible."
 
-#: woocommerce-gateway-sezzle.php:4202
+#: woocommerce-gateway-sezzle.php:4476
 msgid "Order created programmatically from cart through express checkout."
 msgstr "Commande créée automatiquement à partir du panier via le paiement express."
 
-#: woocommerce-gateway-sezzle.php:4462 woocommerce-gateway-sezzle.php:4552
+#: woocommerce-gateway-sezzle.php:4736 woocommerce-gateway-sezzle.php:4826
 msgid "Invalid request"
 msgstr "Requête invalide"
 
-#: woocommerce-gateway-sezzle.php:4467
+#: woocommerce-gateway-sezzle.php:4741
 msgid "Invalid product."
 msgstr "Produit invalide."
 
-#: woocommerce-gateway-sezzle.php:4497
+#: woocommerce-gateway-sezzle.php:4771
 msgid "This product cannot be added to the cart. Please ensure all options are selected."
 msgstr "Ce produit ne peut pas être ajouté au panier. Veuillez vous assurer que toutes les options sont sélectionnées."
 
-#: woocommerce-gateway-sezzle.php:4519
+#: woocommerce-gateway-sezzle.php:4793
 msgid "Unable to add product to cart. Please ensure all options are selected."
 msgstr "Impossible d’ajouter le produit au panier. Veuillez vous assurer que toutes les options sont sélectionnées."
 
-#: woocommerce-gateway-sezzle.php:4711
+#: woocommerce-gateway-sezzle.php:4985
 msgid "Please enter a valid postcode / ZIP."
 msgstr "Veuillez saisir un code postal valide."
 
-#: woocommerce-gateway-sezzle.php:4993
+#: woocommerce-gateway-sezzle.php:5267
 msgid "Sezzle order UUID is required."
 msgstr "L’UUID de la commande Sezzle est requis."
 
-#: woocommerce-gateway-sezzle.php:5005
+#: woocommerce-gateway-sezzle.php:5279
 msgid "Unable to retrieve order details from Sezzle."
 msgstr "Impossible de récupérer les détails de la commande depuis Sezzle."
 
-#: woocommerce-gateway-sezzle.php:5043
+#: woocommerce-gateway-sezzle.php:5317
 msgid "error creating or retrieving WooCommerce order."
 msgstr "erreur lors de la création ou de la récupération de la commande WooCommerce."
 
-#: woocommerce-gateway-sezzle.php:5052 woocommerce-gateway-sezzle.php:5134
+#: woocommerce-gateway-sezzle.php:5326 woocommerce-gateway-sezzle.php:5408
 msgid "Order details updated successfully."
 msgstr "Détails de la commande mis à jour avec succès."
 
-#: woocommerce-gateway-sezzle.php:5058
+#: woocommerce-gateway-sezzle.php:5332
 msgid "Order is not in pending payment status."
 msgstr "La commande n’est pas au statut « paiement en attente »."
 
-#: woocommerce-gateway-sezzle.php:5174 woocommerce-gateway-sezzle.php:5234
+#: woocommerce-gateway-sezzle.php:5448 woocommerce-gateway-sezzle.php:5508
 msgid "Invalid nonce"
 msgstr "Nonce invalide"
 
-#: woocommerce-gateway-sezzle.php:5179
+#: woocommerce-gateway-sezzle.php:5453
 msgid "Missing required parameters"
 msgstr "Paramètres requis manquants"
 
-#: woocommerce-gateway-sezzle.php:5201 woocommerce-gateway-sezzle.php:5293
+#: woocommerce-gateway-sezzle.php:5475 woocommerce-gateway-sezzle.php:5567
 msgid "An error occurred. Please try again."
 msgstr "Une erreur est survenue. Veuillez réessayer."
 
-#: woocommerce-gateway-sezzle.php:5285
+#: woocommerce-gateway-sezzle.php:5559
 msgid "Verification failed"
 msgstr "Échec de la vérification"
 

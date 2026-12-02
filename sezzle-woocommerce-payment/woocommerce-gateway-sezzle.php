@@ -2,15 +2,15 @@
 /*
 Plugin Name: Sezzle WooCommerce Payment
 Description: Buy Now Pay Later with Sezzle
-Version: 7.0.2
+Version: 7.0.3
 Author: Sezzle
 Author URI: https://www.sezzle.com/
 Requires at least: 5.6.0
-Tested up to: 7.1.4
+Tested up to: 7.2
 Requires PHP: 8.0
 Copyright: © 2026 Sezzle
 WC requires at least: 5.0
-WC tested up to: 11.3.0
+WC tested up to: 11.3.1
 Text Domain: woo_sezzlepay
 Domain Path: /i18n/languages/
 
@@ -41,6 +41,7 @@ if ( ! defined( 'WC_GATEWAY_SEZZLEPAY_PATH' )) {
 require_once WC_GATEWAY_SEZZLEPAY_PATH . '/includes/class-sezzle-checkout.php';
 require_once WC_GATEWAY_SEZZLEPAY_PATH . '/includes/class-service-v2.php';
 require_once WC_GATEWAY_SEZZLEPAY_PATH . '/includes/class-sezzle-utils.php';
+require_once WC_GATEWAY_SEZZLEPAY_PATH . '/includes/class-sezzle-log-redactor.php';
 
 /**
  * Plugin updates
@@ -70,6 +71,10 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 			public $supported_countries;
 			// Request-level cache (shared across all gateway instances in same request)
 			private static $request_cache = array();
+			// Set once this request has saved the settings, so the form rendered after
+			// the save gates the Sezzle Ads fields on enrollment again (see
+			// init_form_fields()).
+			private static $settings_saved = false;
 			// Merchant UUID returned by /v2/authentication during a key validation, so
 			// process_admin_options() can persist it as the merchant-id (never entered
 			// by hand). Null when the response carried no merchant UUID.
@@ -165,6 +170,32 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 			const EXPRESS_CHECKOUT_DEFAULT_BUTTON_WIDTH = '100%';
 			const EXPRESS_CHECKOUT_DEFAULT_BUTTON_BORDER_RADIUS = '4px';
 			const EXPRESS_CHECKOUT_DEFAULT_BUTTON_MARGIN = '10px 0';
+			// Sezzle Ads placement on the order-received page. The bundle is published to
+			// production only; there is no sandbox build.
+			const SEZZLE_ADS_SDK_URL = 'https://checkout-sdk.sezzle.com/sezzle-ads.js';
+			const SEZZLE_ADS_THEME_DARK = 'dark';
+			const SEZZLE_ADS_THEME_LIGHT = 'light';
+			// Element the ad is appended to, putting it at the end of the order
+			// confirmation. Classic: the thank-you template's wrapper. Block themes: the
+			// order confirmation template has no wrapper of its own, only <main>.
+			const SEZZLE_ADS_DEFAULT_TARGET_CLASSIC = '.woocommerce-order';
+			const SEZZLE_ADS_DEFAULT_TARGET_BLOCK = 'main';
+			// Space around the ad. The default placement needs none; merchants who point
+			// the container selector somewhere the ad touches its neighbours set one.
+			// For a full-width block, auto resolves to 0 on every side.
+			const SEZZLE_ADS_DEFAULT_MARGIN = 'auto';
+			// Whether Sezzle has enrolled the merchant in Sezzle Ads, which decides whether
+			// the Sezzle Ads settings are shown. Always production, like the SDK: the ad is
+			// served by production widget-server in either transaction mode, so a sandbox
+			// answer could disagree with what shoppers see. Public, so no API keys.
+			const SEZZLE_ADS_ENROLLMENT_URL = 'https://widget.sezzle.com/v1/ads/enrollment';
+			const SEZZLE_ADS_ENROLLMENT_CACHE_KEY = 'sezzle_ads_enrolled_';
+			// Seconds an answer is kept: long enough to cover a merchant moving around the
+			// settings page, short enough that a new enrollment shows up within minutes.
+			// A failed check is kept for less, so a blip doesn't hide the settings for long.
+			const SEZZLE_ADS_ENROLLMENT_TTL = 300;
+			const SEZZLE_ADS_ENROLLMENT_ERROR_TTL = 60;
+			const SEZZLE_ADS_ENROLLMENT_TIMEOUT = 3;
 
 			public function __construct() {
 				$this->id                 = 'sezzlepay';
@@ -446,6 +477,63 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 			}
 
 			/**
+			 * Whether Sezzle has enrolled this merchant in Sezzle Ads (Admin Dashboard >
+			 * Merchant Ads). Only decides whether the Sezzle Ads settings are shown: the
+			 * ad itself is gated by widget-server, which answers the SDK "not enrolled"
+			 * whatever the plugin's settings say. So this runs on the settings page only,
+			 * never on the order-received page.
+			 *
+			 * Without a Merchant ID there is nothing to ask, so no request is made. Any
+			 * failure counts as not enrolled.
+			 *
+			 * @return bool
+			 */
+			public function check_sezzle_ads_enrollment() {
+				$merchant_id = strtolower( trim( (string) $this->get_option( 'merchant-id' ) ) );
+				if ( ! preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $merchant_id ) ) {
+					return false;
+				}
+
+				// Every gateway instance built in this request asks the same question.
+				$cache_key = self::SEZZLE_ADS_ENROLLMENT_CACHE_KEY . $merchant_id;
+				if ( isset( self::$request_cache[ $cache_key ] ) ) {
+					return self::$request_cache[ $cache_key ];
+				}
+
+				// Stored as a string so a cached "no" is told apart from a cache miss.
+				$cached = get_transient( $cache_key );
+				if ( $cached !== false ) {
+					return self::$request_cache[ $cache_key ] = ( $cached === 'enabled' );
+				}
+
+				$response = wp_remote_get(
+					add_query_arg( 'merchant_uuid', rawurlencode( $merchant_id ), self::SEZZLE_ADS_ENROLLMENT_URL ),
+					array( 'timeout' => self::SEZZLE_ADS_ENROLLMENT_TIMEOUT )
+				);
+
+				$enrolled = false;
+				$ttl      = self::SEZZLE_ADS_ENROLLMENT_ERROR_TTL;
+				$status   = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+				$body = $status === 200 ? json_decode( wp_remote_retrieve_body( $response ), true ) : null;
+				if ( is_array( $body ) && isset( $body['enabled'] ) && is_bool( $body['enabled'] ) ) {
+					$enrolled = $body['enabled'];
+					$ttl      = self::SEZZLE_ADS_ENROLLMENT_TTL;
+				} elseif ( $status === 200 ) {
+					// A 200 without a boolean "enabled" is a broken answer, not a "no":
+					// log it and ask again soon, like any other failure.
+					$this->log( 'Sezzle Ads enrollment check returned an invalid response; hiding the Sezzle Ads settings.' );
+				} else {
+					$this->log( sprintf(
+						'Sezzle Ads enrollment check failed (%s); hiding the Sezzle Ads settings.',
+						is_wp_error( $response ) ? $response->get_error_message() : $status
+					) );
+				}
+
+				set_transient( $cache_key, $enrolled ? 'enabled' : 'disabled', $ttl );
+				return self::$request_cache[ $cache_key ] = $enrolled;
+			}
+
+			/**
 			 * Add iframe warning script to admin page
 			 */
 			public function add_iframe_warning_script() {
@@ -456,7 +544,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 					);
 					?>
 					<script type="text/javascript">
-					jQuery(document).ready(function($) {
+					jQuery(function($) {
 						var modeSelect = $('#woocommerce_sezzlepay_express-checkout-mode');
 						if (modeSelect.length) {
 							function showIframeWarning() {
@@ -529,6 +617,28 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 				}
 				// Not on relevant pages: skip the feature flag check (no API calls on
 				// home, blog, and other admin pages); the Express fields are omitted.
+
+				// The Sezzle Ads fields are only shown to an enrolled merchant, and only
+				// the settings page asks. Elsewhere they're omitted like the Express
+				// fields, which leaves their saved values in place: get_option() still
+				// reads them on the order-received page.
+				//
+				// A save is different: WooCommerce stores only the fields defined here,
+				// and these fields are built before process_admin_options() runs. So
+				// when the form being saved showed the Ads fields, they are kept whatever
+				// the lookup would say now; otherwise a lookup that failed or expired
+				// mid-save would silently drop the merchant's changes, turning the ad off
+				// among them. Only whether the fields were submitted is read here; the
+				// values themselves are saved by WooCommerce after its nonce check. Once
+				// the save is done, the form is rebuilt from the lookup again
+				// (process_admin_options(), admin_options()).
+				$is_settings_save = $is_sezzle_settings_page && ! self::$settings_saved
+					&& 'POST' === ( isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : '' );
+				$sezzle_ads_enrolled = $is_sezzle_settings_page && (
+					$is_settings_save
+						? isset( $_POST[ $this->get_field_key( 'sezzle-ads-theme' ) ] ) // phpcs:ignore WordPress.Security.NonceVerification.Missing
+						: $this->check_sezzle_ads_enrollment()
+				);
 
                 // ============================================================
                 // General
@@ -816,6 +926,53 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 				);
 
 				// ============================================================
+				// Sezzle Ads (only shown when Sezzle has enrolled the merchant)
+				// ============================================================
+				if ( $sezzle_ads_enrolled ) {
+					$this->form_fields['section-sezzle-ads'] = array(
+						'title' => __( 'Sezzle Ads', 'woo_sezzlepay' ),
+						'type'  => 'title',
+						'class' => 'sezzle-subsection-title',
+					);
+					$this->form_fields['enable-sezzle-ads'] = array(
+						'title'       => __( 'Post-Checkout Placement', 'woo_sezzlepay' ),
+						'type'        => 'checkbox',
+						'label'       => __( 'Show Sezzle Ad on order confirmation', 'woo_sezzlepay' ),
+						'default'     => 'no',
+					);
+					$this->form_fields['sezzle-ads-theme'] = array(
+						'title'       => __( 'Theme', 'woo_sezzlepay' ),
+						'type'        => 'select',
+						'description' => __( 'Color scheme of the ad. Pick the one that matches your order confirmation page.', 'woo_sezzlepay' ),
+						'desc_tip'    => true,
+						'default'     => self::SEZZLE_ADS_THEME_DARK,
+						'options'     => array(
+							self::SEZZLE_ADS_THEME_DARK  => __( 'Dark', 'woo_sezzlepay' ),
+							self::SEZZLE_ADS_THEME_LIGHT => __( 'Light', 'woo_sezzlepay' ),
+						),
+					);
+					$this->form_fields['sezzle-ads-target'] = array(
+						'title'       => __( 'Container Selector', 'woo_sezzlepay' ),
+						'type'        => 'text',
+						'description' => sprintf(
+							/* translators: 1: default CSS selector for the store's theme, 2: alternative example selector */
+							__( 'Append the ad inside this element on the order confirmation page (e.g. %1$s or %2$s). Leave blank to show it after the order details. Invalid selectors or selectors matching nothing use the same fallback.', 'woo_sezzlepay' ),
+							self::get_sezzle_ads_default_target(),
+							'.entry-content'
+						),
+						'desc_tip'    => true,
+						'default'     => self::get_sezzle_ads_default_target(),
+					);
+					$this->form_fields['sezzle-ads-margin'] = array(
+						'title'       => __( 'Margin', 'woo_sezzlepay' ),
+						'type'        => 'text',
+						'description' => __( 'CSS margin around the ad (e.g. 20px 0). The default, auto, adds no space.', 'woo_sezzlepay' ),
+						'desc_tip'    => true,
+						'default'     => self::SEZZLE_ADS_DEFAULT_MARGIN,
+					);
+				}
+
+				// ============================================================
 				// Logging
 				// ============================================================
 				$this->form_fields['section-logging'] = array(
@@ -835,6 +992,18 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
                 if (class_exists('Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils') && CartCheckoutUtils::is_checkout_block_default()) {
                     unset($this->form_fields['enable-order-creation-post-checkout']);
                 }
+			}
+
+			/**
+			 * Default Sezzle Ads container selector for how the order confirmation is
+			 * rendered: block themes use the block order confirmation template.
+			 *
+			 * @return string
+			 */
+			public static function get_sezzle_ads_default_target() {
+				return function_exists( 'wp_is_block_theme' ) && wp_is_block_theme()
+					? self::SEZZLE_ADS_DEFAULT_TARGET_BLOCK
+					: self::SEZZLE_ADS_DEFAULT_TARGET_CLASSIC;
 			}
 
 			/**
@@ -957,7 +1126,35 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 				// without waiting out the cache TTL.
 				$this->clear_express_checkout_flag_cache();
 
+				// The form shown after this save gates the Sezzle Ads fields on
+				// enrollment again, for the Merchant ID just stored.
+				$this->rebuild_form_fields_after_save();
+
 				return $saved;
+			}
+
+			/**
+			 * Render the settings form, rebuilt first when this request saved it
+			 *
+			 * The instance rendering the form may not be the one that handled the save,
+			 * so its fields and settings can still reflect the submitted form.
+			 */
+			public function admin_options() {
+				if ( self::$settings_saved ) {
+					$this->init_settings();
+					$this->form_fields = array();
+					$this->init_form_fields();
+				}
+				parent::admin_options();
+			}
+
+			/**
+			 * Rebuild the form fields from the enrollment lookup once a save is done
+			 */
+			private function rebuild_form_fields_after_save() {
+				self::$settings_saved = true;
+				$this->form_fields    = array();
+				$this->init_form_fields();
 			}
 
 			/**
@@ -1078,43 +1275,15 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
 			/**
 			 * Mask credentials and shopper personal data before a payload reaches
-			 * the log (which is also forwarded to Sezzle on payment errors): the API
-			 * keys and Bearer token from /v2/authentication, and the shopper's name,
-			 * email, phone and street address from session and order payloads. City,
-			 * state and country are kept for tax and shipping diagnosis. Returns a
-			 * copy; the caller's value is not modified.
+			 * the log (which is also forwarded to Sezzle on payment errors). See
+			 * Sezzle_Log_Redactor for what is removed. Returns a copy; the caller's
+			 * value is not modified.
 			 *
 			 * @param mixed $data
 			 * @return mixed
 			 */
 			public static function redact_for_log( $data ) {
-				$sensitive = array( 'public_key', 'private_key', 'token', 'first_name', 'last_name', 'email', 'phone', 'street', 'street2', 'postal_code' );
-				if ( is_array( $data ) || is_object( $data ) ) {
-					$copy = array();
-					foreach ( $data as $key => $value ) {
-						$copy[ $key ] = ( is_string( $key ) && in_array( $key, $sensitive, true ) && is_scalar( $value ) && '' !== $value )
-							? '[redacted]'
-							: self::redact_for_log( $value );
-					}
-					return is_object( $data ) ? (object) $copy : $copy;
-				}
-				return $data;
-			}
-
-			/**
-			 * Mask email addresses in a log message. redact_for_log() covers fields of logged
-			 * request/response bodies, but free-text messages (e.g. WooCommerce's "An account is
-			 * already registered with <email>") carry the shopper's address too, and the log is
-			 * uploaded to Sezzle when a payment fails.
-			 *
-			 * @param mixed $message
-			 * @return mixed
-			 */
-			public static function redact_emails( $message ) {
-				if ( ! is_string( $message ) ) {
-					return $message;
-				}
-				return preg_replace( '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/', '[redacted email]', $message );
+				return Sezzle_Log_Redactor::redact( $data );
 			}
 
 			public function log( $message ) {
@@ -1124,7 +1293,9 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 				if ( empty( self::$log ) ) {
 					self::$log = new WC_Logger();
 				}
-				self::$log->add( 'sezzlepay', self::redact_emails( $message ) );
+				// Redacted here rather than at the call sites: every message goes through this
+				// sink, and exception messages and API error bodies can carry shopper data.
+				self::$log->add( 'sezzlepay', Sezzle_Log_Redactor::redact_text( $message ) );
 			}
 
 
@@ -1163,9 +1334,13 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
                     }
                 }
 
+                // Redacted again on the way out: today's file can hold lines a version before
+                // the upgrade wrote in clear, and the fatal error log is not written by us. Only
+                // the newest lines are sent, which bounds the work done while the shopper waits.
+                $max_bytes = (int) apply_filters('sezzle_log_upload_max_bytes', Sezzle_Log_Redactor::MAX_UPLOAD_BYTES);
                 return [
-                    'sezzle_log' => $sezzle_log,
-                    'fatal_log' => $fatal_log
+                    'sezzle_log' => Sezzle_Log_Redactor::redact_log_for_upload($sezzle_log, $max_bytes),
+                    'fatal_log' => Sezzle_Log_Redactor::redact_log_for_upload($fatal_log, $max_bytes)
                 ];
             }
 
@@ -2526,7 +2701,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 						'event'      => 'CAPTURE_FAILED',
 						'order_uuid' => $sezzle_order_uuid ?: '',
 						'mode'       => $txn_mode,
-						'message'    => self::redact_emails( (string) $message ) . ' ' . json_encode( $details ),
+						'message'    => Sezzle_Log_Redactor::redact_text( (string) $message ) . ' ' . json_encode( $details ),
 					];
 					// Short timeout: the shopper is waiting on this response.
 					( new Service_V2( $txn_mode, $this->get_keys() ) )->log_event( $log_data, 5 );
@@ -3460,7 +3635,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
                     var sezzleInstallmentPlanBox = document.getElementById('sezzle-installment-widget-box');
                     if (sezzleInstallmentPlanBox) {
-                        jQuery('input[type=radio][name=\"payment_method\"]').change(function() {
+                        jQuery('input[type=radio][name=\"payment_method\"]').on('change', function() {
                             if (jQuery(this).val() === '" . $gateway->id . "' && sezzleInstallmentPlanBox) {
                                 sezzleInstallmentPlanBox.style.display = 'flex';
                             } else {
@@ -5613,6 +5788,141 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 			</style>';
 		}
 		add_action( 'admin_head', 'sezzle_admin_settings_styles' );
+
+		/**
+		 * Sezzle order UUID to pass the ads placement, or '' when the shopper did not
+		 * pay with Sezzle.
+		 *
+		 * The SDK serves different copy to a shopper who just paid with Sezzle, so this
+		 * must only be set for a Sezzle order that went through. The meta alone is not
+		 * enough: it is written when the Sezzle session is created, so a shopper who
+		 * started Sezzle and then paid another way still has it. On-hold counts as paid
+		 * here because that is where an approved order lands when its capture result
+		 * could not be confirmed.
+		 *
+		 * @param WC_Order $order
+		 * @return string
+		 */
+		function sezzle_ads_order_uuid( $order ) {
+			$gateway = WC_Gateway_Sezzlepay::instance();
+			if ( $order->get_payment_method() !== $gateway->id
+				|| ! ( $order->is_paid() || $order->has_status( 'on-hold' ) ) ) {
+				return '';
+			}
+			return (string) $order->get_meta( 'sezzle_order_uuid', true );
+		}
+
+		/**
+		 * Render the Sezzle Ads placement on the order-received page.
+		 *
+		 * Hooked to woocommerce_thankyou, which both thank-you pages fire: the classic
+		 * template (checkout/thankyou.php) and, on block themes, the Order Confirmation
+		 * "Additional Information" block. Either way it only fires once the order is
+		 * found and the viewer is allowed to see it, so the order UUID is never put on a
+		 * page for someone the order isn't theirs.
+		 *
+		 * @param int $order_id
+		 * @return void
+		 */
+		function sezzle_render_ads_placement( $order_id ) {
+			static $rendered = false;
+			if ( $rendered ) {
+				return;
+			}
+
+			$gateway = WC_Gateway_Sezzlepay::instance();
+			if ( $gateway->get_option( 'enable-sezzle-ads' ) !== 'yes' ) {
+				return;
+			}
+			// The merchant UUID is what loads and clicks are attributed to; without it
+			// the placement would report to nobody.
+			$merchant_uuid = trim( (string) $gateway->get_option( 'merchant-id' ) );
+			if ( $merchant_uuid === '' ) {
+				return;
+			}
+			// woocommerce_thankyou also fires under the failed-payment retry prompt,
+			// which is no place for an ad.
+			$order = wc_get_order( $order_id );
+			if ( ! $order || $order->has_status( 'failed' ) ) {
+				return;
+			}
+			$rendered = true;
+
+			$theme = $gateway->get_option( 'sezzle-ads-theme' ) === WC_Gateway_Sezzlepay::SEZZLE_ADS_THEME_LIGHT
+				? WC_Gateway_Sezzlepay::SEZZLE_ADS_THEME_LIGHT
+				: WC_Gateway_Sezzlepay::SEZZLE_ADS_THEME_DARK;
+
+			// Language is not passed, as with the installment widget: the SDK reads the
+			// page's <html lang>, which WordPress sets from the site language.
+			// Decoded because kses stores a selector's ">" as "&gt;".
+			$target = html_entity_decode( trim( (string) $gateway->get_option( 'sezzle-ads-target' ) ), ENT_QUOTES, 'UTF-8' );
+			$config = array(
+				'merchantUUID' => $merchant_uuid,
+				'theme'        => $theme,
+				'target'       => $target,
+			);
+			$order_uuid = sezzle_ads_order_uuid( $order );
+			if ( $order_uuid !== '' ) {
+				$config['orderUUID'] = $order_uuid;
+			}
+
+			// Both scripts are deferred, so they don't hold up the page and run in order
+			// once the document (and the container below) is parsed. Enqueued from here
+			// rather than wp_enqueue_scripts because whether to render depends on the
+			// order; in_footer makes that work on classic themes, where this runs after
+			// wp_head.
+			global $wp_version;
+			$args = version_compare( $wp_version, '6.3', '>=' )
+				? array( 'strategy' => 'defer', 'in_footer' => true )
+				: true;
+			wp_enqueue_script( 'sezzle_ads_sdk', WC_Gateway_Sezzlepay::SEZZLE_ADS_SDK_URL, array(), null, $args );
+
+			$asset_file = include plugin_dir_path( __FILE__ ) . 'build/js/frontend/sezzle-ads.asset.php';
+			wp_enqueue_script(
+				'sezzle_ads',
+				plugins_url( 'build/js/frontend/sezzle-ads.js', __FILE__ ),
+				array_merge( $asset_file['dependencies'], array( 'sezzle_ads_sdk' ) ),
+				$asset_file['version'],
+				$args
+			);
+			if ( $args === true ) {
+				wp_script_add_data( 'sezzle_ads_sdk', 'defer', true );
+				wp_script_add_data( 'sezzle_ads', 'defer', true );
+			}
+			// 'before', not 'after': an after-script would make WordPress drop the
+			// defer strategy and load the bundle blocking.
+			wp_add_inline_script( 'sezzle_ads', 'var sezzle_ads = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+
+			// The wrapper starts below any float the theme left uncleared. Storefront
+			// floats the order's address columns and doesn't clear them, and the SDK's
+			// root has overflow: hidden, so instead of flowing under the float it is
+			// squeezed into the space beside it: zero width when the float spans the
+			// column.
+			// The margin is on the container inside, not on the wrapper: an element
+			// that clears a float has its top margin absorbed by the clearance, which
+			// put the ad flush against the float. flow-root keeps the inner margin
+			// inside the wrapper. It goes through the same allowlist as the Express
+			// Checkout button margins; anything rejected falls back to the default.
+			$margin = sezzle_sanitize_css_value( $gateway->get_option( 'sezzle-ads-margin' ) );
+			if ( $margin === '' ) {
+				$margin = WC_Gateway_Sezzlepay::SEZZLE_ADS_DEFAULT_MARGIN;
+			}
+			wp_register_style( 'sezzle-ads', false, array(), null );
+			wp_enqueue_style( 'sezzle-ads' );
+			wp_add_inline_style(
+				'sezzle-ads',
+				'.sezzle-ads-wrapper{clear:both;display:flow-root}.sezzle-ads-wrapper>.sezzle-ads-container{margin:' . $margin . '}'
+			);
+
+			// Rendered here, then moved by sezzle-ads.js to the end of the configured
+			// container. Where that matches nothing, it stays here, after the order
+			// details. Rendering it from this hook (rather than only from JS) keeps the
+			// order and viewer checks above in charge of whether an ad shows at all.
+			echo '<div class="sezzle-ads-wrapper"><div class="sezzle-ads-container"></div></div>';
+		}
+		// After woocommerce_order_details_table (priority 10), so the fallback position
+		// is the end of the order section too.
+		add_action( 'woocommerce_thankyou', 'sezzle_render_ads_placement', 20 );
 
 		add_action( 'woocommerce_after_checkout_form', 'add_installment_widget_script' );
         add_action( 'woocommerce_after_checkout_form', 'alter_checkout_url' );

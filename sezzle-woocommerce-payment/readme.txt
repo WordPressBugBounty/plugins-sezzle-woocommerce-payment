@@ -2,9 +2,9 @@
 Contributors: sezzledev
 Tags: sezzle, installments, payments, paylater
 Requires at least: 5.6.0
-Version: 7.0.2
-Stable tag: 7.0.2
-Tested up to: 7.1.4
+Version: 7.0.3
+Stable tag: 7.0.3
+Tested up to: 7.2
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -36,6 +36,14 @@ Our extension includes a payment gateway, which will enable Sezzle as a payment 
 5. Express Checkout button settings for the product and cart pages
 
 == Changelog ==
+
+= 7.0.3 =
+New features:
+* Sezzle Ads configuration added to display Sezzle promo on the order confirmation page. Merchant must be enrolled in the Sezzle program for the option to become visible.
+
+Enhancements:
+* Stronger log redaction of merchant credentials and shopper personal data
+* Logs sent to Sezzle are redacted again prior to upload, including lines written by earlier plugin versions and the WordPress fatal error log, and only the newest 2 MB of each log is sent (filterable with sezzle_log_upload_max_bytes)
 
 = 7.0.2 =
 Bug fixes:
